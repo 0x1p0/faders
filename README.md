@@ -97,6 +97,7 @@ git tag v1.1.0 && git push origin v1.1.0
 ```
 
 Release notes come from `releases/<tag>.md` when present, otherwise they're generated from commits.
+Every release ends with the first-launch help in `releases/FIRST-LAUNCH.md`.
 To keep users' audio permission across updates, add a stable signing certificate as the
 `FADERS_CERT_P12`, `FADERS_CERT_PASSWORD`, and `FADERS_SIGN_IDENTITY` repository secrets. Without them,
 builds are ad-hoc signed.

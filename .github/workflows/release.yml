@@ -85,12 +85,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          notes=(--generate-notes)
-          [ -s "releases/$GITHUB_REF_NAME.md" ] && notes=(--notes-file "releases/$GITHUB_REF_NAME.md")
+          # Hand-written notes when present, otherwise GitHub's generated ones; always end with first-launch help.
+          if [ -s "releases/$GITHUB_REF_NAME.md" ]; then
+            cp "releases/$GITHUB_REF_NAME.md" build/notes.md
+          else
+            gh api "repos/$GH_REPO/releases/generate-notes" -f tag_name="$GITHUB_REF_NAME" --jq .body > build/notes.md
+          fi
+          cat releases/FIRST-LAUNCH.md >> build/notes.md
           gh release create "$GITHUB_REF_NAME" \
             "build/Faders-$VERSION.dmg" \
             "build/Faders-$VERSION.zip" \
             build/SHA256SUMS.txt \
             --verify-tag \
             --title "Faders $VERSION" \
-            "${notes[@]}"
+            --notes-file build/notes.md
